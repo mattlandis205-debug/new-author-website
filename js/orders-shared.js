@@ -42,7 +42,7 @@ export const BOOKS = [
 export const CAMP_Q = "Do you want more info about Matt's creative writing camp this summer?";
 export const CAMP_YES = 'Yes! (Matt will email you a flyer!)';
 export const CAMP_NO = 'No thanks (Matt will probably still email you a flyer hahahah)';
-export const POD_Q = 'Matt hosts a hilarious and informative history podcast for students called AMERICAN MADE. Do you want to be added to the bimonthly episode drops? They are FREE!';
+export const POD_Q = 'Matt hosts a hilarious and informative history podcast for students called AMERICAN MADE—100% free. Do you want him to send you series drops?';
 export const POD_YES = 'COUNT ME IN!';
 export const POD_NO = "Nah, I'll keep listening to boring stuff or scary world news";
 
