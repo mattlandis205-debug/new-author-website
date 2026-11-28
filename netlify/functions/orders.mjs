@@ -10,6 +10,7 @@
 //   PUT  /api/orders/admin/:contractId/settings     save page settings
 //   POST /api/orders/admin/:contractId/sync         ask Stripe about unfinished checkouts
 //   GET  /api/orders/admin/:contractId/csv          spreadsheet download
+//   DELETE /api/orders/admin/:contractId/order/:id  remove an order from the lists (no refund)
 //
 // Env: STRIPE_SECRET_KEY (sk_live_... or sk_test_...). Card details never touch this site.
 
@@ -234,6 +235,16 @@ export default async (req) => {
           } catch { /* keep going */ }
         }
         return json({ updated, orders: await listOrders(s, cid) });
+      }
+
+      // Remove an order from the lists (e.g. a test order). Kept on file as "removed"; does NOT refund.
+      if (action === 'order' && parts[3] && method === 'DELETE') {
+        const o = await s.get(ORDER(cid, parts[3]), { type: 'json' });
+        if (!o) return err('Order not found', 404);
+        o.status = 'removed';
+        o.removedAt = new Date().toISOString();
+        await s.setJSON(ORDER(cid, o.id), o);
+        return json({ ok: true, orders: await listOrders(s, cid) });
       }
 
       if (action === 'csv' && method === 'GET') {

@@ -115,14 +115,15 @@ function renderOrders() {
   const perBook = BOOKS.filter(b => books[b.id]).map(b => `${books[b.id]} × ${escapeHtml(b.short)} (${escapeHtml(b.format)})`).join('<br>');
   $('o-table').innerHTML = `
     ${perBook ? `<caption style="text-align:left;padding:.25rem 0 .75rem;font-size:.92rem;color:var(--text-primary);caption-side:top"><strong>Books to bring:</strong><br>${perBook}</caption>` : ''}
-    <thead><tr><th>Date</th><th>Parent</th><th>Child</th><th>Books</th><th class="num">Total</th></tr></thead>
+    <thead><tr><th>Date</th><th>Parent</th><th>Child</th><th>Books</th><th class="num">Total</th><th></th></tr></thead>
     <tbody>${paid.map(o => `<tr>
       <td style="white-space:nowrap">${escapeHtml(fmtDateTime(o.paidAt || o.createdAt).replace(/, \d{4}/, ''))}</td>
       <td>${escapeHtml(o.parentName)}<br><span class="c-muted">${escapeHtml(o.email)}</span></td>
       <td>${escapeHtml(o.childName)}</td>
       <td>${o.items.map(i => `${i.qty} × ${escapeHtml(BOOKS.find(b => b.id === i.id)?.short || i.title)}`).join('<br>')}</td>
-      <td class="num">${fmt(o.amountPaid ?? orderTotal(o.items))}</td></tr>`).join('') || '<tr><td colspan="5" class="c-muted">No paid orders yet.</td></tr>'}</tbody>
-    ${pending ? `<tfoot><tr><td colspan="5" class="c-muted" style="font-size:.85rem;font-weight:400">${pending} checkout${pending === 1 ? '' : 's'} started but not paid yet (not counted).</td></tr></tfoot>` : ''}`;
+      <td class="num">${fmt(o.amountPaid ?? orderTotal(o.items))}</td>
+      <td class="num"><button type="button" class="o-remove" data-id="${o.id}" title="Remove this order" style="background:none;border:1px solid var(--border-color);border-radius:var(--radius-sm);padding:.3rem .6rem;font-size:.75rem;color:var(--text-muted);cursor:pointer">Remove</button></td></tr>`).join('') || '<tr><td colspan="6" class="c-muted">No paid orders yet.</td></tr>'}</tbody>
+    ${pending ? `<tfoot><tr><td colspan="6" class="c-muted" style="font-size:.85rem;font-weight:400">${pending} checkout${pending === 1 ? '' : 's'} started but not paid yet (not counted).</td></tr></tfoot>` : ''}`;
 }
 
 async function sync(quiet) {
@@ -133,6 +134,19 @@ async function sync(quiet) {
   } catch (err) { if (!quiet) showError(err.message); }
 }
 $('o-sync').addEventListener('click', () => sync(false));
+
+$('o-table').addEventListener('click', async (e) => {
+  const btn = e.target.closest('.o-remove'); if (!btn) return;
+  const o = orders.find(x => x.id === btn.dataset.id); if (!o) return;
+  const ok = window.confirm(`Remove ${o.parentName}'s order for ${o.childName} from this list?\n\nThis does NOT refund their card. If they should get money back, refund it in Stripe too.`);
+  if (!ok) return;
+  btn.disabled = true;
+  try {
+    const d = await api('/order/' + encodeURIComponent(o.id), { method: 'DELETE' });
+    orders = d.orders; renderOrders();
+    toast('Order removed');
+  } catch (err) { btn.disabled = false; showError(err.message); }
+});
 
 $('o-csv').addEventListener('click', async () => {
   try {
