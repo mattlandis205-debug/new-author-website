@@ -136,6 +136,12 @@ export const TEMPLATES = {
       'Provide adequate teacher presence during presentation to monitor student behavior.',
       'Pay Matt’s visit fee (upon day’s completion).'
     ].join('\n'),
+    additional: [
+      '**Book sales are simple:** the visit flyer doubles as the book order form, sent as both an email and a printable PDF.',
+      "The email version links to your school's own order page, and the printed flyer has a QR code parents can scan to reach the same page.",
+      'Orders stay open right up to the visit, and even after it.',
+      'Matt ships the books directly to the school and signs them while he\u2019s there. For orders that come in after the visit, he leaves signed bookplates.'
+    ].join('\n'),
     contingencyIntro: CONTINGENCY_INTRO,
     contingency: CONTINGENCY,
     invoiceItems: [{ description: '½ Day Visit with grades {grades}, assembly/hunt', qty: 1, unit: 900 }],

@@ -145,7 +145,7 @@ $('apply-template').addEventListener('click', () => {
   const t = TEMPLATES[$('template').value];
   const hasText = ['authorBefore', 'authorDay', 'schoolBefore', 'schoolDay'].some(k => $(k).value.trim());
   if (hasText && !window.confirm('Replace the terms below with this template?')) return;
-  ['authorBefore', 'authorDay', 'schoolBefore', 'schoolDay', 'contingencyIntro', 'contingency', 'invoiceDue'].forEach(k => { $(k).value = t[k] || ''; });
+  ['authorBefore', 'authorDay', 'schoolBefore', 'schoolDay', 'additional', 'contingencyIntro', 'contingency', 'invoiceDue'].forEach(k => { $(k).value = t[k] || ''; });
   $('visitType').value = t.visitType;
   items = t.invoiceItems.map(i => ({ ...i }));
   renderItems();
