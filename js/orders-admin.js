@@ -1,4 +1,4 @@
-import { BOOKS, slugify, orderTotal } from './orders-shared.js';
+import { BOOKS, slugify, orderTotal, bookLabel } from './orders-shared.js';
 import { escapeHtml, money, fmtDateTime } from './contracts-shared.js';
 
 const $ = id => document.getElementById(id);
@@ -120,7 +120,7 @@ function renderOrders() {
       <td style="white-space:nowrap">${escapeHtml(fmtDateTime(o.paidAt || o.createdAt).replace(/, \d{4}/, ''))}</td>
       <td>${escapeHtml(o.parentName)}<br><span class="c-muted">${escapeHtml(o.email)}</span></td>
       <td>${escapeHtml(o.childName)}</td>
-      <td>${o.items.map(i => `${i.qty} × ${escapeHtml(BOOKS.find(b => b.id === i.id)?.short || i.title)}`).join('<br>')}</td>
+      <td>${o.items.map(i => `${i.qty} × ${escapeHtml(bookLabel(i.id, i.title))}`).join('<br>')}</td>
       <td class="num">${fmt(o.amountPaid ?? orderTotal(o.items))}</td>
       <td class="num"><button type="button" class="o-remove" data-id="${o.id}" title="Remove this order" style="background:none;border:1px solid var(--border-color);border-radius:var(--radius-sm);padding:.3rem .6rem;font-size:.75rem;color:var(--text-muted);cursor:pointer">Remove</button></td></tr>`).join('') || '<tr><td colspan="6" class="c-muted">No paid orders yet.</td></tr>'}</tbody>
     ${pending ? `<tfoot><tr><td colspan="6" class="c-muted" style="font-size:.85rem;font-weight:400">${pending} checkout${pending === 1 ? '' : 's'} started but not paid yet (not counted).</td></tr></tfoot>` : ''}`;
@@ -162,7 +162,7 @@ $('o-csv').addEventListener('click', async () => {
 
 $('o-print').addEventListener('click', () => {
   const paid = orders.filter(o => o.status === 'paid').slice().sort((a, b) => a.childName.localeCompare(b.childName));
-  const rows = paid.map(o => `<tr><td style="width:22px">&#9744;</td><td><strong>${escapeHtml(o.childName)}</strong><br><small>${escapeHtml(o.parentName)}</small></td><td>${o.items.map(i => `${i.qty} × ${escapeHtml(BOOKS.find(b => b.id === i.id)?.short || i.title)}`).join('<br>')}</td></tr>`).join('');
+  const rows = paid.map(o => `<tr><td style="width:22px">&#9744;</td><td><strong>${escapeHtml(o.childName)}</strong><br><small>${escapeHtml(o.parentName)}</small></td><td>${o.items.map(i => `${i.qty} × ${escapeHtml(bookLabel(i.id, i.title))}`).join('<br>')}</td></tr>`).join('');
   const w = window.open('', '_blank');
   if (!w) return toast('Allow pop-ups to print');
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Signing list - ${escapeHtml(contract.school)}</title>

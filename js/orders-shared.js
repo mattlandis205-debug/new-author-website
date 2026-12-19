@@ -2,14 +2,26 @@
 
 export const BOOKS = [
   {
-    id: 'nah2', title: 'National Archive Hunters #2: Eternal Flame', short: 'National Archive Hunters #2',
+    id: 'nah2pb', group: 'nah2', title: 'National Archive Hunters #2: Eternal Flame', short: 'National Archive Hunters #2',
+    format: 'Paperback', price: 10, grades: 'Grades 3-7', cover: '/images/covers/eternal flame cover.webp',
+    awards: ['JLG Gold Standard Selection'],
+    blurb: "Twins Ike and Iris Carter race from D.C. to Paris to New York on the trail of one of America's most iconic treasures, before it disappears like smoke!"
+  },
+  {
+    id: 'nah2', group: 'nah2', title: 'National Archive Hunters #2: Eternal Flame', short: 'National Archive Hunters #2',
     format: 'Hardback', price: 15, grades: 'Grades 3-7', cover: '/images/covers/eternal flame cover.webp',
     awards: ['JLG Gold Standard Selection'],
     blurb: "Twins Ike and Iris Carter race from D.C. to Paris to New York on the trail of one of America's most iconic treasures, before it disappears like smoke!"
   },
   {
-    id: 'nah1', title: 'National Archive Hunters #1: Capitol Chase', short: 'National Archive Hunters #1',
+    id: 'nah1', group: 'nah1', title: 'National Archive Hunters #1: Capitol Chase', short: 'National Archive Hunters #1',
     format: 'Paperback', price: 10, grades: 'Grades 3-7', cover: '/images/covers/capitol chase cover.webp',
+    awards: ['Booklist starred review', 'JLG Gold Standard Selection'],
+    blurb: "Ten-year-old twins Iris and Ike race to find the thief stealing valuable historical artifacts before their family's framed for the crimes."
+  },
+  {
+    id: 'nah1hb', group: 'nah1', title: 'National Archive Hunters #1: Capitol Chase', short: 'National Archive Hunters #1',
+    format: 'Hardback', price: 15, grades: 'Grades 3-7', cover: '/images/covers/capitol chase cover.webp',
     awards: ['Booklist starred review', 'JLG Gold Standard Selection'],
     blurb: "Ten-year-old twins Iris and Ike race to find the thief stealing valuable historical artifacts before their family's framed for the crimes."
   },
@@ -47,6 +59,12 @@ export const POD_YES = 'COUNT ME IN!';
 export const POD_NO = "Nah, I'll keep listening to boring stuff or scary world news";
 
 export const MAX_QTY = 20;
+
+// Name with format, e.g. "National Archive Hunters #1 (Hardback)".
+export function bookLabel(id, fallback = '') {
+  const b = BOOKS.find(x => x.id === id);
+  return b ? `${b.short} (${b.format})` : fallback;
+}
 
 // Books offered on a school's page, with that school's prices applied.
 export function booksFor(settings = {}) {

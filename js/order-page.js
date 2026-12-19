@@ -14,25 +14,52 @@ $('pod-q').textContent = POD_Q; $('pod-yes').textContent = POD_YES; $('pod-no').
 
 const fmt = n => money(n).replace(/\.00$/, '');
 
+// Books that come in two formats share a "group": one card, with a Paperback/Hardback switch.
+const sel = {}; // group -> selected book id
+function groups() {
+  const out = [];
+  for (const b of books) {
+    const key = b.group || b.id;
+    let g = out.find(x => x.key === key);
+    if (!g) out.push(g = { key, variants: [] });
+    g.variants.push(b);
+  }
+  for (const g of out) {
+    // default: the format already in the cart, else the first listed (paperback)
+    if (!sel[g.key] || !g.variants.some(v => v.id === sel[g.key])) {
+      sel[g.key] = (g.variants.find(v => qty[v.id] > 0) || g.variants[0]).id;
+    }
+  }
+  return out;
+}
+
 function renderBooks() {
-  $('books').innerHTML = books.map(b => `
-    <div class="book ${qty[b.id] ? 'has-qty' : ''}" data-id="${b.id}">
+  $('books').innerHTML = groups().map(g => {
+    const b = g.variants.find(v => v.id === sel[g.key]);
+    const multi = g.variants.length > 1;
+    const n = qty[b.id] || 0;
+    return `
+    <div class="book ${n ? 'has-qty' : ''}" data-group="${g.key}">
       <img src="${encodeURI(b.cover)}" alt="Cover of ${escapeHtml(b.title)}" loading="lazy">
       <div>
         <h3>${escapeHtml(b.title)}</h3>
-        <div class="meta">${escapeHtml(b.format)} · ${escapeHtml(b.grades)}</div>
+        <div class="meta">${multi ? '' : escapeHtml(b.format) + ' · '}${escapeHtml(b.grades)}</div>
         ${(b.awards || []).length ? `<div class="awards">${b.awards.map(a => `<span class="award">${escapeHtml(a)}</span>`).join('')}</div>` : ''}
         <p class="blurb">${escapeHtml(b.blurb)}</p>
+        ${multi ? `<div class="formats" role="radiogroup" aria-label="Format for ${escapeHtml(b.short)}">${g.variants.map(v => `
+          <button type="button" role="radio" class="fmt ${v.id === b.id ? 'on' : ''}" aria-checked="${v.id === b.id}" data-fmt="${v.id}" aria-label="${escapeHtml(v.format)}, ${fmt(v.price)}">${escapeHtml(v.format)}</button>`).join('')}
+        </div>` : ''}
         <div class="row">
           <span class="price">${fmt(b.price)}</span>
           <span class="stepper">
             <button type="button" data-d="-1" aria-label="One fewer ${escapeHtml(b.short)}">&minus;</button>
-            <output aria-live="polite">${qty[b.id] || 0}</output>
+            <output aria-live="polite">${n}</output>
             <button type="button" data-d="1" aria-label="One more ${escapeHtml(b.short)}">+</button>
           </span>
         </div>
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
   updateTotal();
 }
 
@@ -49,8 +76,22 @@ function updateTotal() {
 }
 
 $('books').addEventListener('click', e => {
+  const card = e.target.closest('.book'); if (!card) return;
+  const g = card.dataset.group;
+  const fbtn = e.target.closest('button[data-fmt]');
+  if (fbtn) {
+    const from = sel[g], to = fbtn.dataset.fmt;
+    if (from !== to) {
+      // carry the count over to the newly chosen format
+      qty[to] = Math.min(MAX_QTY, (qty[to] || 0) + (qty[from] || 0));
+      qty[from] = 0;
+      sel[g] = to;
+      renderBooks(); saveDraft();
+    }
+    return;
+  }
   const btn = e.target.closest('button[data-d]'); if (!btn) return;
-  const card = btn.closest('.book'); const id = card.dataset.id;
+  const id = sel[g];
   qty[id] = Math.max(0, Math.min(MAX_QTY, (qty[id] || 0) + Number(btn.dataset.d)));
   card.querySelector('output').textContent = qty[id];
   card.classList.toggle('has-qty', qty[id] > 0);

@@ -14,6 +14,8 @@
     .books { display: grid; gap: 1rem; }
     .book { display: grid; grid-template-columns: 92px 1fr; gap: 1rem; padding: 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: #fff; transition: border-color .15s, box-shadow .15s; }
     .book.has-qty { border-color: var(--accent-gold); box-shadow: 0 0 0 3px rgba(220,38,38,.08); }
+    .book > div { min-width: 0; }
+    @media (max-width: 380px) { .book { grid-template-columns: 72px 1fr; gap: .75rem; padding: .85rem; } .book img { width: 72px !important; } .fmt { padding: .45rem .7rem; } }
     .book img { width: 92px; aspect-ratio: 2/3; object-fit: cover; border-radius: 4px; box-shadow: 0 4px 12px rgba(15,23,42,.15); }
     .book h3 { font-size: 1.02rem; margin: 0 0 .15rem; line-height: 1.25; }
     .book .meta { font-size: .78rem; color: var(--text-muted); font-family: var(--font-title); letter-spacing: .04em; text-transform: uppercase; margin-bottom: .4rem; }
@@ -22,6 +24,9 @@
     .award::before { content: '\2605  '; color: #d97706; }
     .book .blurb { font-size: .88rem; line-height: 1.45; margin: 0 0 .65rem; color: var(--text-secondary); }
     .book .row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+    .formats { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 999px; padding: 3px; gap: 3px; margin: 0 0 .7rem; background: var(--bg-secondary); }
+    .fmt { border: 0; background: transparent; border-radius: 999px; padding: .45rem .85rem; font-family: var(--font-title); font-weight: 600; font-size: .82rem; color: var(--text-secondary); cursor: pointer; min-height: 36px; white-space: nowrap; }
+    .fmt.on { background: #fff; color: var(--accent-gold); box-shadow: 0 1px 4px rgba(15,23,42,.15); }
     .price { font-family: var(--font-title); font-weight: 800; font-size: 1.3rem; color: var(--accent-gold); }
     .stepper { display: inline-flex; align-items: center; border: 1px solid #cbd5e1; border-radius: 999px; overflow: hidden; }
     .stepper button { width: 44px; height: 44px; border: 0; background: #fff; font-size: 1.3rem; cursor: pointer; color: var(--text-primary); }
