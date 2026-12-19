@@ -1,4 +1,4 @@
-import { BOOKS, slugify, orderTotal, bookLabel } from './orders-shared.js';
+import { BOOKS, slugify, orderTotal, bookLabel, priceFor } from './orders-shared.js';
 import { escapeHtml, money, fmtDateTime } from './contracts-shared.js';
 
 const $ = id => document.getElementById(id);
@@ -51,7 +51,7 @@ function fillSettings() {
     <div class="item-row" style="grid-template-columns:28px 1fr 100px" data-id="${b.id}">
       <input type="checkbox" class="o-offer" ${hidden.has(b.id) ? '' : 'checked'} aria-label="Offer ${escapeHtml(b.short)}" style="width:20px;height:20px;accent-color:var(--accent-gold)">
       <span style="font-size:.92rem;color:var(--text-primary)">${escapeHtml(b.short)} <span class="c-muted">(${escapeHtml(b.format)})</span></span>
-      <input class="c-input o-price" type="number" min="0" step="0.01" value="${settings.prices?.[b.id] ?? b.price}" aria-label="Price for ${escapeHtml(b.short)}">
+      <input class="c-input o-price" type="number" min="0" step="0.01" value="${priceFor(settings, b)}" aria-label="Price for ${escapeHtml(b.short)}">
     </div>`).join('');
   syncEnabledUI();
   updateShare();
@@ -82,7 +82,10 @@ $('o-save').addEventListener('click', async () => {
   const prices = {}, hidden = [];
   document.querySelectorAll('#o-prices .item-row').forEach(row => {
     const id = row.dataset.id;
-    prices[id] = row.querySelector('.o-price').value;
+    // Only store a price that differs from the catalog default, so default changes reach every school.
+    const v = row.querySelector('.o-price').value;
+    const def = BOOKS.find(b => b.id === id)?.price;
+    if (v !== '' && Number(v) !== def) prices[id] = v;
     if (!row.querySelector('.o-offer').checked) hidden.push(id);
   });
   if (hidden.length === BOOKS.length) return showError('Offer at least one book.');

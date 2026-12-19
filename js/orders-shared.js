@@ -3,7 +3,7 @@
 export const BOOKS = [
   {
     id: 'nah2pb', group: 'nah2', title: 'National Archive Hunters #2: Eternal Flame', short: 'National Archive Hunters #2',
-    format: 'Paperback', price: 10, grades: 'Grades 3-7', cover: '/images/covers/eternal flame cover.webp',
+    format: 'Paperback', price: 12, grades: 'Grades 3-7', cover: '/images/covers/eternal flame cover.webp',
     awards: ['JLG Gold Standard Selection'],
     blurb: "Twins Ike and Iris Carter race from D.C. to Paris to New York on the trail of one of America's most iconic treasures, before it disappears like smoke!"
   },
@@ -15,7 +15,7 @@ export const BOOKS = [
   },
   {
     id: 'nah1', group: 'nah1', title: 'National Archive Hunters #1: Capitol Chase', short: 'National Archive Hunters #1',
-    format: 'Paperback', price: 10, grades: 'Grades 3-7', cover: '/images/covers/capitol chase cover.webp',
+    format: 'Paperback', price: 12, grades: 'Grades 3-7', cover: '/images/covers/capitol chase cover.webp',
     awards: ['Booklist starred review', 'JLG Gold Standard Selection'],
     blurb: "Ten-year-old twins Iris and Ike race to find the thief stealing valuable historical artifacts before their family's framed for the crimes."
   },
@@ -27,7 +27,7 @@ export const BOOKS = [
   },
   {
     id: 'nobody', title: 'The Not-So-Boring Letters of Private Nobody', short: 'Private Nobody',
-    format: 'Paperback', price: 10, grades: 'Grades 4-8', cover: '/images/covers/Private Nobody cover.webp',
+    format: 'Paperback', price: 12, grades: 'Grades 4-8', cover: '/images/covers/Private Nobody cover.webp',
     awards: ['Winner: Magnolia Book Award', "Bank Street's Best Book", "ILA Teachers' Choices", 'JLG Gold Standard Selection'],
     blurb: "A trio of seventh graders become one another's first friends as they discover the secrets of a Civil War soldier during a social studies project gone wrong."
   },
@@ -39,7 +39,7 @@ export const BOOKS = [
   },
   {
     id: 'ofn', title: 'Operation Final Notice', short: 'Operation Final Notice',
-    format: 'Paperback', price: 10, grades: 'Grades 4-8', cover: '/images/covers/Operation Final Notice Cover.webp',
+    format: 'Paperback', price: 12, grades: 'Grades 4-8', cover: '/images/covers/Operation Final Notice Cover.webp',
     awards: ['Nominated: Washington State Sasquatch Award'],
     blurb: 'Ronny has four weeks to save the family car from repossession. His best friend Jo has the same four weeks to beat stage fright and nail a cello audition.'
   },
@@ -66,14 +66,22 @@ export function bookLabel(id, fallback = '') {
   return b ? `${b.short} (${b.format})` : fallback;
 }
 
+// Paperbacks used to default to $10, and order pages saved before Dec 2026 stored that
+// default for every school. A stored price equal to the old default means "use the default".
+const OLD_DEFAULTS = { nah1: 10, nobody: 10, ofn: 10 };
+
+// The price a school pays for a book: its own override, else the catalog default.
+export function priceFor(settings = {}, book) {
+  const v = (settings.prices || {})[book.id];
+  if (v === '' || v == null || !Number.isFinite(Number(v))) return book.price;
+  if (OLD_DEFAULTS[book.id] === Number(v)) return book.price;
+  return Number(v);
+}
+
 // Books offered on a school's page, with that school's prices applied.
 export function booksFor(settings = {}) {
-  const prices = settings.prices || {};
   const hidden = new Set(settings.hidden || []);
-  return BOOKS.filter(b => !hidden.has(b.id)).map(b => ({
-    ...b,
-    price: Number.isFinite(Number(prices[b.id])) && prices[b.id] !== '' && prices[b.id] != null ? Number(prices[b.id]) : b.price
-  }));
+  return BOOKS.filter(b => !hidden.has(b.id)).map(b => ({ ...b, price: priceFor(settings, b) }));
 }
 
 export function orderTotal(items) {
